@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portal Siswa — Portal Pembelajaran Interaktif</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#1d4ed8;--primary-dark:#1e3a8a;--primary-light:#dbeafe;--primary-text:#1e40af;
+  --bg:#eff6ff;--card:#fff;--border:rgba(0,0,0,0.07);
+  --text:#1a2e1a;--muted:#3b5998;--light:#93c5fd;
+  --blue:#dbeafe;--blue-t:#1e40af;--amber:#fef3c7;--amber-t:#78350f;
+  --red:#fee2e2;--red-t:#991b1b;--purple:#ede9fe;--purple-t:#4c3fb0;
+  --r:12px;--rl:16px;--rxl:20px;
+  --shadow:0 1px 4px rgba(0,0,0,0.07);--shadow-md:0 6px 20px rgba(22,163,74,0.12);
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:#bfdbfe;border-radius:9px;}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 100%);
+  padding:0 20px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+.header-inner{max-width:900px;margin:0 auto;height:58px;display:flex;align-items:center;gap:12px;}
+.header-logo{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;}
+.header-logo i{font-size:18px;color:#fff;}
+.header-school{flex:1;}
+.header-school-name{font-size:13px;font-weight:700;color:#fff;line-height:1.2;}
+.header-school-sub{font-size:10px;color:rgba(255,255,255,0.65);}
+.header-right{display:flex;align-items:center;gap:8px;}
+.hib{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+.hib i{font-size:17px;color:#fff;}
+.hib .nd{width:7px;height:7px;background:#ef4444;border-radius:50%;position:absolute;top:4px;right:4px;}
+
+/* ── BOTTOM NAV (mobile style) ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--card);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:8px 0 max(8px,env(safe-area-inset-bottom));
+  z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,0.07);
+}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 16px;cursor:pointer;border:none;background:none;color:var(--light);font-size:10px;font-weight:600;transition:.15s;border-radius:var(--r);}
+.bnav-item i{font-size:22px;}
+.bnav-item.active{color:var(--primary);}
+.bnav-item:hover{color:var(--primary);}
+
+/* ── CONTENT ── */
+.content{max-width:900px;margin:0 auto;padding:20px 16px 90px;}
+.page{display:none;animation:fi .2s ease;}.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO BERANDA ── */
+.hero{
+  background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+  border-radius:var(--rxl);padding:22px 20px;margin-bottom:18px;
+  position:relative;overflow:hidden;
+}
+.hero::after{content:'';position:absolute;right:-20px;top:-20px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.hero::before{content:'';position:absolute;left:-30px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.04);}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:4px 12px;font-size:11px;color:#fff;margin-bottom:10px;}
+.hero h1{font-size:20px;font-weight:700;color:#fff;margin-bottom:4px;position:relative;z-index:1;}
+.hero p{font-size:13px;color:rgba(255,255,255,0.8);margin-bottom:16px;position:relative;z-index:1;}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1;}
+.hbtn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.15s;}
+.hbtn-white{background:#fff;color:var(--primary);}
+.hbtn-white:hover{background:#f0fdf4;}
+.hbtn-outline{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.25);}
+.hbtn-outline:hover{background:rgba(255,255,255,0.25);}
+
+/* ── GRID MENU UTAMA ── */
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
+.menu-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--rl);
+  padding:18px 16px;cursor:pointer;transition:.15s;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  text-decoration:none;
+}
+.menu-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.menu-card.active{border-color:var(--primary);background:var(--primary-light);}
+.menu-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.menu-ico i{font-size:22px;}
+.menu-label{font-size:14px;font-weight:700;color:var(--text);}
+.menu-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+.menu-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;align-self:flex-start;}
+
+/* ── PENGUMUMAN STRIP ── */
+.ann-strip{background:var(--amber);border:1px solid #fcd34d;border-radius:var(--r);padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.ann-strip i{font-size:18px;color:var(--amber-t);flex-shrink:0;}
+.ann-strip-text{font-size:13px;color:var(--amber-t);font-weight:500;flex:1;}
+.ann-strip-link{font-size:12px;color:var(--amber-t);font-weight:700;cursor:pointer;text-decoration:underline;flex-shrink:0;}
+
+/* ── MATERI LIST ── */
+.section-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-title i{font-size:18px;color:var(--primary);}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.tab{padding:6px 14px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:var(--card);font-weight:500;white-space:nowrap;flex-shrink:0;}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.srch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:9px 14px;margin-bottom:14px;}
+.srch i{font-size:15px;color:var(--light);}
+.srch input{border:none;background:transparent;font-size:13px;color:var(--text);outline:none;flex:1;}
+.materi-list{display:flex;flex-direction:column;gap:10px;}
+.ml-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--rl);
+  padding:14px 16px;display:flex;align-items:center;gap:14px;
+  box-shadow:var(--shadow);transition:.15s;
+}
+.ml-item:hover{border-color:var(--primary);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.ml-ico{width:44px;height:44px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ml-ico i{font-size:22px;}
+.ml-info{flex:1;}
+.ml-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.ml-sub{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.ml-meta{display:flex;gap:10px;font-size:11px;color:var(--light);flex-wrap:wrap;}
+.ml-meta span{display:flex;align-items:center;gap:3px;}
+.ml-meta i{font-size:13px;}
+.ml-acts{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;}
+.btn-act{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:.15s;}
+.btn-lihat{background:var(--primary-light);color:var(--primary-text);}
+.btn-lihat:hover{background:#bfdbfe;}
+.btn-unduh{background:var(--blue);color:var(--blue-t);}
+.btn-unduh:hover{background:#bfdbfe;}
+
+/* ── KUIS LIST ── */
+.kuis-list{display:flex;flex-direction:column;gap:10px;}
+.ki{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px;box-shadow:var(--shadow);transition:.15s;}
+.ki:hover{border-color:var(--primary);}
+.ki-hdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.ki-ico{width:44px;height:44px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ki-ico i{font-size:22px;}
+.ki-info{flex:1;}
+.ki-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.ki-meta{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;}
+.ki-meta span{display:flex;align-items:center;gap:3px;}
+.ki-meta i{font-size:13px;}
+.ki-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);}
+.ki-deadline{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.ki-deadline i{font-size:14px;color:#d97706;}
+.btn-kerjakan{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:var(--primary);color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(22,163,74,0.25);transition:.15s;}
+.btn-kerjakan:hover{opacity:.88;transform:translateY(-1px);}
+.btn-kerjakan.done{background:var(--blue);color:var(--blue-t);box-shadow:none;}
+.ki-progress{height:6px;border-radius:999px;background:#e5e7eb;margin-top:8px;overflow:hidden;}
+.ki-progress-fill{height:100%;border-radius:999px;background:var(--primary);}
+
+/* ── TUGAS ── */
+.tugas-info{background:var(--primary-light);border:1px solid #bfdbfe;border-radius:var(--rl);padding:18px;margin-bottom:16px;}
+.tugas-info h3{font-size:14px;font-weight:700;color:var(--primary-text);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.tugas-info h3 i{font-size:17px;}
+.tugas-info p{font-size:13px;color:var(--muted);line-height:1.6;}
+.tugas-list{display:flex;flex-direction:column;gap:12px;}
+.tj-item{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px;box-shadow:var(--shadow);}
+.tj-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:10px;}
+.tj-title{font-size:14px;font-weight:700;color:var(--text);}
+.tj-due{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.tj-due i{font-size:13px;color:#d97706;}
+.tj-desc{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+.upload-area{
+  border:2px dashed var(--border);border-radius:var(--r);padding:20px;
+  text-align:center;cursor:pointer;transition:.15s;background:var(--bg);
+}
+.upload-area:hover{border-color:var(--primary);background:var(--primary-light);}
+.upload-area i{font-size:32px;color:var(--light);margin-bottom:6px;display:block;}
+.upload-area p{font-size:13px;color:var(--muted);}
+.upload-area span{font-size:11px;color:var(--light);}
+.upload-area input{display:none;}
+.uploaded-file{display:flex;align-items:center;gap:10px;background:var(--primary-light);border:1px solid #bfdbfe;border-radius:var(--r);padding:10px 14px;margin-top:8px;}
+.uploaded-file i{font-size:20px;color:var(--primary);}
+.uf-name{font-size:13px;font-weight:600;color:var(--primary-text);flex:1;}
+.uf-del{background:none;border:none;cursor:pointer;color:var(--red-t);font-size:16px;}
+.btn-submit{width:100%;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;box-shadow:0 2px 8px rgba(22,163,74,0.25);}
+.btn-submit:hover{opacity:.88;}
+.tj-submitted{background:var(--primary-light);border:1px solid #bfdbfe;border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--primary-text);}
+.tj-submitted i{font-size:18px;color:var(--primary);}
+
+/* ── NILAI SISWA ── */
+.nilai-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:12px;box-shadow:var(--shadow);}
+.nilai-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.nilai-title{font-size:14px;font-weight:700;color:var(--text);}
+.grade-big{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;}
+.grade-A{background:var(--primary-light);color:var(--primary-text);}
+.grade-B{background:var(--blue);color:var(--blue-t);}
+.grade-C{background:var(--amber);color:var(--amber-t);}
+.grade-D{background:var(--red);color:var(--red-t);}
+.nilai-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.nd-item{background:var(--bg);border-radius:var(--r);padding:10px;text-align:center;}
+.nd-label{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.nd-val{font-size:18px;font-weight:700;color:var(--text);}
+.rank-box{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #fcd34d;border-radius:var(--rl);padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.rank-box i{font-size:36px;color:#d97706;}
+.rank-text h3{font-size:15px;font-weight:700;color:var(--amber-t);}
+.rank-text p{font-size:12px;color:#78350f;}
+
+/* ── PENGUMUMAN PAGE ── */
+.ann-list{display:flex;flex-direction:column;gap:10px;}
+.ann-item{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;}
+.ann-item:hover{border-color:var(--primary);}
+.ann-ico{width:42px;height:42px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ann-ico i{font-size:20px;}
+.ann-info{flex:1;}
+.ann-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.ann-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;}
+.ann-meta span{display:flex;align-items:center;gap:3px;}
+.ann-meta i{font-size:13px;}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600;}
+.b-green{background:var(--primary-light);color:var(--primary-text);}
+.b-blue{background:var(--blue);color:var(--blue-t);}
+.b-amber{background:var(--amber);color:var(--amber-t);}
+.b-red{background:var(--red);color:var(--red-t);}
+.b-purple{background:var(--purple);color:var(--purple-t);}
+
+/* ── MODAL KERJAKAN KUIS ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.overlay.show{display:flex;}
+.modal{background:var(--card);border-radius:var(--rxl);padding:24px;width:92%;max-width:500px;max-height:90vh;overflow-y:auto;animation:fi .2s ease;}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.mtitle{font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+.mtitle i{color:var(--primary);font-size:18px;}
+.mclose{background:none;border:none;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.mclose:hover{background:var(--bg);}
+.mclose i{font-size:18px;color:var(--muted);}
+.q-info{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.q-info span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;background:var(--bg);padding:4px 10px;border-radius:999px;}
+.q-info i{font-size:13px;}
+.soal{margin-bottom:16px;}
+.soal-num{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+.soal-text{font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;line-height:1.5;}
+.opsi{display:flex;flex-direction:column;gap:6px;}
+.op{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:.15s;}
+.op:hover{border-color:var(--primary);background:var(--primary-light);}
+.op.selected{border-color:var(--primary);background:var(--primary-light);}
+.op-key{width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.op.selected .op-key{background:var(--primary);border-color:var(--primary);color:#fff;}
+.op-text{font-size:13px;color:var(--text);}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;}
+.btn-nav{padding:9px 18px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;background:var(--card);}
+.btn-nav:hover{background:var(--bg);}
+.btn-submit-kuis{padding:9px 18px;background:var(--primary);color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;}
+.q-progress{font-size:12px;color:var(--muted);}
+.hasil-box{text-align:center;padding:10px 0;}
+.hasil-score{font-size:56px;font-weight:700;color:var(--primary);margin:10px 0;}
+.hasil-grade{font-size:18px;font-weight:700;margin-bottom:6px;}
+.hasil-pesan{font-size:14px;color:var(--muted);margin-bottom:20px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:999;background:var(--primary-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:500;display:none;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+#toast i{font-size:16px;color:#60a5fa;}
+
+@media(min-width:640px){
+  .menu-grid{grid-template-columns:repeat(4,1fr);}
+  .bottom-nav{max-width:600px;left:50%;transform:translateX(-50%);border-radius:var(--rxl) var(--rxl) 0 0;}
+}
+
+/* ═══ SISWA PANEL ICON ENHANCEMENTS ═══ */
+.page-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:16px 18px;background:linear-gradient(135deg,#1e3a8a,#1d4ed8);border-radius:20px;color:#fff;}
+.page-hdr i{font-size:30px;color:rgba(255,255,255,0.9);}
+.page-hdr-text h2{font-size:15px;font-weight:700;color:#fff;}
+.page-hdr-text p{font-size:12px;color:rgba(255,255,255,0.75);}
+
+.icon-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+.ish{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;background:var(--card);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-size:10px;font-weight:600;color:var(--muted);transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.ish:hover{border-color:var(--primary);color:#1e40af;transform:translateY(-2px);}
+.ish i{font-size:24px;color:var(--primary);}
+.ish.warn i{color:#d97706;}.ish.warn:hover{border-color:#d97706;color:#78350f;}
+.ish.purple i{color:#7c3aed;}.ish.purple:hover{border-color:#7c3aed;color:#4c3fb0;}
+.ish.red i{color:#dc2626;}.ish.red:hover{border-color:#dc2626;color:#991b1b;}
+.ish.teal i{color:#0891b2;}.ish.teal:hover{border-color:#0891b2;}
+
+/* bottom nav icon bigger */
+.bnav-item i{font-size:24px!important;}
+
+/* menu card icon bigger */
+.menu-ico{width:50px!important;height:50px!important;border-radius:14px!important;}
+.menu-ico i{font-size:24px!important;}
+
+/* ml-ico bigger */
+.ml-ico{width:50px!important;height:50px!important;}
+.ml-ico i{font-size:24px!important;}
+
+/* ki-ico bigger */
+.ki-ico{width:50px!important;height:50px!important;}
+.ki-ico i{font-size:24px!important;}
+
+/* ann-ico bigger */
+.ann-ico{width:48px!important;height:48px!important;}
+.ann-ico i{font-size:22px!important;}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo"><i class="ti ti-school"></i></div>
+    <div class="header-school">
+      <div class="header-school-name">Portal Pembelajaran Interaktif</div>
+      <div class="header-school-sub">SMK Cokroaminoto Salongo · Semester Genap 2025/2026</div>
+    </div>
+    <div class="header-right">
+      <div class="hib"><i class="ti ti-bell"></i><span class="nd"></span></div>
+      <div class="hib"><i class="ti ti-user-circle"></i></div>
+    </div>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ══ BERANDA ══ -->
+  <div class="page active" id="p-beranda">
+
+    <!-- Pengumuman Strip -->
+    <div class="ann-strip">
+      <i class="ti ti-speakerphone"></i>
+      <div class="ann-strip-text">📢 UAS Semester Genap 2025/2026 — 10 Juni 2026. Siapkan dirimu!</div>
+      <span class="ann-strip-link" onclick="navTo('pengumuman')">Lihat →</span>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-badge"><i class="ti ti-star"></i> Portal Pembelajaran Interaktif</div>
+      <h1>Belajar Kapan Saja, Di Mana Saja 🚀</h1>
+      <p>Akses materi, kerjakan kuis, dan kirim tugas langsung dari HP kamu — gratis & tanpa login!</p>
+      <div class="hero-btns">
+        <button class="hbtn hbtn-white" onclick="navTo('materi')"><i class="ti ti-books"></i>Lihat Materi</button>
+        <button class="hbtn hbtn-outline" onclick="navTo('tugas')"><i class="ti ti-upload"></i>Kirim Tugas</button>
+      </div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="section-title"><i class="ti ti-apps"></i>Menu Utama</div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="navTo('materi')">
+        <div class="menu-ico" style="background:#dbeafe;"><i class="ti ti-books" style="color:#1d4ed8;"></i></div>
+        <div class="menu-label">Materi</div>
+        <div class="menu-desc">Buka & download materi pelajaran</div>
+        <span class="menu-badge b-green">6 materi</span>
+      </div>
+      <div class="menu-card" onclick="navTo('kuis')">
+        <div class="menu-ico" style="background:#dbeafe;"><i class="ti ti-pencil-check" style="color:#2563eb;"></i></div>
+        <div class="menu-label">Kuis</div>
+        <div class="menu-desc">Kerjakan kuis & ujian online</div>
+        <span class="menu-badge b-blue">2 aktif</span>
+      </div>
+      <div class="menu-card" onclick="navTo('tugas')">
+        <div class="menu-ico" style="background:#fef3c7;"><i class="ti ti-upload" style="color:#d97706;"></i></div>
+        <div class="menu-label">Kirim Tugas</div>
+        <div class="menu-desc">Upload file tugas ke guru</div>
+        <span class="menu-badge b-amber">3 tugas</span>
+      </div>
+      <div class="menu-card" onclick="navTo('nilai')">
+        <div class="menu-ico" style="background:#ede9fe;"><i class="ti ti-podium" style="color:#7c3aed;"></i></div>
+        <div class="menu-label">Nilai Saya</div>
+        <div class="menu-desc">Cek nilai & progres belajar</div>
+        <span class="menu-badge b-purple">Rata: 87.7</span>
+      </div>
+    </div>
+
+    <!-- Kuis Aktif -->
+    <div class="section-title"><i class="ti ti-flame"></i>Kuis Aktif Sekarang</div>
+    <div class="ki" style="margin-bottom:20px;">
+      <div class="ki-hdr">
+        <div class="ki-ico" style="background:#dbeafe;"><i class="ti ti-network" style="color:#1d4ed8;"></i></div>
+        <div class="ki-info">
+          <div class="ki-title">Kuis Jaringan Komputer — Bab 1</div>
+          <div class="ki-meta">
+            <span><i class="ti ti-list-numbers"></i>20 soal</span>
+            <span><i class="ti ti-clock"></i>45 menit</span>
+            <span><i class="ti ti-users"></i>XI TKJ</span>
+          </div>
+        </div>
+        <span class="badge b-green">Aktif</span>
+      </div>
+      <div class="ki-progress"><div class="ki-progress-fill" style="width:0%;"></div></div>
+      <div class="ki-footer">
+        <div class="ki-deadline"><i class="ti ti-calendar-due"></i>Deadline: 20 Mei 2026</div>
+        <button class="btn-kerjakan" onclick="bukaKuis()"><i class="ti ti-pencil"></i>Kerjakan Sekarang</button>
+      </div>
+    </div>
+
+    <!-- Materi Terbaru -->
+    <div class="section-title"><i class="ti ti-sparkles"></i>Materi Terbaru</div>
+    <div class="materi-list">
+      <div class="ml-item">
+        <div class="ml-ico" style="background:#dbeafe;"><i class="ti ti-player-play" style="color:#1d4ed8;"></i></div>
+        <div class="ml-info">
+          <div class="ml-title">Jaringan Komputer Dasar</div>
+          <div class="ml-sub">Bab 1 — Pengantar LAN & WAN</div>
+          <div class="ml-meta"><span><i class="ti ti-clock"></i>45 mnt</span><span><i class="ti ti-eye"></i>28 ditonton</span></div>
+        </div>
+        <div class="ml-acts">
+          <button class="btn-act btn-lihat" onclick="toast('Membuka materi...')"><i class="ti ti-eye"></i>Buka</button>
+        </div>
+      </div>
+      <div class="ml-item">
+        <div class="ml-ico" style="background:#dbeafe;"><i class="ti ti-file-text" style="color:#2563eb;"></i></div>
+        <div class="ml-info">
+          <div class="ml-title">Pemrograman Web — HTML CSS</div>
+          <div class="ml-sub">Bab 2 — HTML5 & Styling</div>
+          <div class="ml-meta"><span><i class="ti ti-file"></i>PDF 2.4MB</span><span><i class="ti ti-download"></i>24 unduh</span></div>
+        </div>
+        <div class="ml-acts">
+          <button class="btn-act btn-unduh" onclick="toast('Mengunduh PDF...')"><i class="ti ti-download"></i>Unduh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MATERI ══ -->
+  <div class="page" id="p-materi">
+    <div class="page-hdr"><i class="ti ti-books"></i><div class="page-hdr-text"><h2>📚 Materi Pelajaran</h2><p>Buka, baca, dan download materi dari guru</p></div></div>
+    <div class="icon-shortcuts">
+      <div class="ish" onclick="tabM(document.querySelectorAll('.tabs .tab')[1],'video')"><i class="ti ti-player-play"></i>Video</div>
+      <div class="ish warn" onclick="tabM(document.querySelectorAll('.tabs .tab')[2],'dokumen')"><i class="ti ti-file-text"></i>Dokumen</div>
+      <div class="ish teal" onclick="tabM(document.querySelectorAll('.tabs .tab')[3],'modul')"><i class="ti ti-book-2"></i>Modul</div>
+      <div class="ish purple" onclick="toast('Materi tersimpan dibuka...')"><i class="ti ti-bookmark"></i>Tersimpan</div>
+    </div>
+    <div class="section-title"><i class="ti ti-books"></i>Semua Materi</div>
+    <div class="srch"><i class="ti ti-search"></i><input type="text" placeholder="Cari materi..." oninput="srchMateri(this.value)"/></div>
+    <div class="tabs">
+      <button class="tab active" onclick="tabM(this,'semua')">Semua</button>
+      <button class="tab" onclick="tabM(this,'video')">Video</button>
+      <button class="tab" onclick="tabM(this,'dokumen')">Dokumen</button>
+      <button class="tab" onclick="tabM(this,'modul')">Modul</button>
+    </div>
+    <div class="materi-list" id="mlGrid">
+      <div class="ml-item" data-type="video" data-name="jaringan komputer">
+        <div class="ml-ico" style="background:#dbeafe;"><i class="ti ti-player-play" style="color:#1d4ed8;"></i></div>
+        <div class="ml-info"><div class="ml-title">Jaringan Komputer Dasar</div><div class="ml-sub">Bab 1 — Pengantar LAN & WAN <span class="badge b-blue" style="margin-left:4px;">Video</span></div><div class="ml-meta"><span><i class="ti ti-clock"></i>45 mnt</span><span><i class="ti ti-eye"></i>28 ditonton</span></div></div>
+        <div class="ml-acts"><button class="btn-act btn-lihat" onclick="toast('Membuka video...')"><i class="ti ti-player-play"></i>Putar</button></div>
+      </div>
+      <div class="ml-item" data-type="dokumen" data-name="pemrograman web html css">
+        <div class="ml-ico" style="background:#dbeafe;"><i class="ti ti-file-text" style="color:#2563eb;"></i></div>
+        <div class="ml-info"><div class="ml-title">Pemrograman Web — HTML CSS</div><div class="ml-sub">Bab 2 — Struktur dasar HTML5 <span class="badge b-purple" style="margin-left:4px;">Dokumen</span></div><div class="ml-meta"><span><i class="ti ti-file"></i>PDF 2.4MB</span><span><i class="ti ti-download"></i>24 unduh</span></div></div>
+        <div class="ml-acts"><button class="btn-act btn-lihat" onclick="toast('Membuka PDF...')"><i class="ti ti-eye"></i>Baca</button><button class="btn-act btn-unduh" onclick="toast('Mengunduh PDF...')"><i class="ti ti-download"></i>Unduh</button></div>
+      </div>
+      <div class="ml-item" data-type="modul" data-name="basis data mysql query">
+        <div class="ml-ico" style="background:#dbeafe;"><i class="ti ti-database" style="color:#1d4ed8;"></i></div>
+        <div class="ml-info"><div class="ml-title">Basis Data MySQL</div><div class="ml-sub">Bab 3 — Query SELECT, INSERT <span class="badge b-green" style="margin-left:4px;">Modul</span></div><div class="ml-meta"><span><i class="ti ti-book"></i>12 halaman</span><span><i class="ti ti-eye"></i>20 baca</span></div></div>
+        <div class="ml-acts"><button class="btn-act btn-lihat" onclick="toast('Membuka modul...')"><i class="ti ti-eye"></i>Baca</button><button class="btn-act btn-unduh" onclick="toast('Mengunduh modul...')"><i class="ti ti-download"></i>Unduh</button></div>
+      </div>
+      <div class="ml-item" data-type="video" data-name="sistem operasi linux terminal">
+        <div class="ml-ico" style="background:#fef3c7;"><i class="ti ti-brand-ubuntu" style="color:#d97706;"></i></div>
+        <div class="ml-info"><div class="ml-title">Sistem Operasi Linux</div><div class="ml-sub">Bab 4 — Perintah Terminal <span class="badge b-blue" style="margin-left:4px;">Video</span></div><div class="ml-meta"><span><i class="ti ti-clock"></i>60 mnt</span><span><i class="ti ti-eye"></i>30 ditonton</span></div></div>
+        <div class="ml-acts"><button class="btn-act btn-lihat" onclick="toast('Membuka video...')"><i class="ti ti-player-play"></i>Putar</button></div>
+      </div>
+      <div class="ml-item" data-type="dokumen" data-name="k3lh keselamatan kerja">
+        <div class="ml-ico" style="background:#fee2e2;"><i class="ti ti-shield-check" style="color:#dc2626;"></i></div>
+        <div class="ml-info"><div class="ml-title">K3LH — Keselamatan Kerja</div><div class="ml-sub">Bab 5 — Prosedur Lab <span class="badge b-purple" style="margin-left:4px;">Dokumen</span></div><div class="ml-meta"><span><i class="ti ti-file"></i>PDF 1.1MB</span><span><i class="ti ti-download"></i>32 unduh</span></div></div>
+        <div class="ml-acts"><button class="btn-act btn-lihat" onclick="toast('Membuka PDF...')"><i class="ti ti-eye"></i>Baca</button><button class="btn-act btn-unduh" onclick="toast('Mengunduh PDF...')"><i class="ti ti-download"></i>Unduh</button></div>
+      </div>
+      <div class="ml-item" data-type="modul" data-name="troubleshooting hardware">
+        <div class="ml-ico" style="background:#f3f4f6;"><i class="ti ti-tool" style="color:#6b7280;"></i></div>
+        <div class="ml-info"><div class="ml-title">Troubleshooting Hardware</div><div class="ml-sub">Bab 6 — Diagnosis & Perbaikan <span class="badge b-green" style="margin-left:4px;">Modul</span></div><div class="ml-meta"><span><i class="ti ti-book"></i>18 halaman</span><span><i class="ti ti-eye"></i>16 baca</span></div></div>
+        <div class="ml-acts"><button class="btn-act btn-lihat" onclick="toast('Membuka modul...')"><i class="ti ti-eye"></i>Baca</button><button class="btn-act btn-unduh" onclick="toast('Mengunduh modul...')"><i class="ti ti-download"></i>Unduh</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KUIS ══ -->
+  <div class="page" id="p-kuis">
+    <div class="page-hdr"><i class="ti ti-pencil-check"></i><div class="page-hdr-text"><h2>✏️ Kuis &amp; Ujian</h2><p>Kerjakan kuis online — nilai langsung keluar!</p></div></div>
+    <div class="icon-shortcuts">
+      <div class="ish" onclick="navTo('kuis',null)"><i class="ti ti-flame"></i>Aktif</div>
+      <div class="ish warn" onclick="toast('Membuka jadwal ujian...')"><i class="ti ti-calendar-event"></i>Jadwal</div>
+      <div class="ish teal" onclick="navTo('nilai',null)"><i class="ti ti-podium"></i>Nilai</div>
+      <div class="ish purple" onclick="toast('Riwayat kuis dibuka...')"><i class="ti ti-history"></i>Riwayat</div>
+    </div>
+    <div class="section-title"><i class="ti ti-flame"></i>Daftar Kuis</div>
+    <div class="kuis-list">
+      <div class="ki">
+        <div class="ki-hdr">
+          <div class="ki-ico" style="background:#dbeafe;"><i class="ti ti-network" style="color:#1d4ed8;"></i></div>
+          <div class="ki-info"><div class="ki-title">Kuis Jaringan Komputer — Bab 1</div><div class="ki-meta"><span><i class="ti ti-list-numbers"></i>20 soal</span><span><i class="ti ti-clock"></i>45 menit</span></div></div>
+          <span class="badge b-green">Aktif</span>
+        </div>
+        <div class="ki-footer">
+          <div class="ki-deadline"><i class="ti ti-calendar-due"></i>Deadline: 20 Mei 2026</div>
+          <button class="btn-kerjakan" onclick="bukaKuis()"><i class="ti ti-pencil"></i>Kerjakan</button>
+        </div>
+      </div>
+      <div class="ki">
+        <div class="ki-hdr">
+          <div class="ki-ico" style="background:#dbeafe;"><i class="ti ti-database" style="color:#2563eb;"></i></div>
+          <div class="ki-info"><div class="ki-title">Kuis Basis Data MySQL</div><div class="ki-meta"><span><i class="ti ti-list-numbers"></i>15 soal</span><span><i class="ti ti-clock"></i>30 menit</span></div></div>
+          <span class="badge b-green">Aktif</span>
+        </div>
+        <div class="ki-footer">
+          <div class="ki-deadline"><i class="ti ti-calendar-due"></i>Deadline: 25 Mei 2026</div>
+          <button class="btn-kerjakan" onclick="bukaKuis2()"><i class="ti ti-pencil"></i>Kerjakan</button>
+        </div>
+      </div>
+      <div class="ki">
+        <div class="ki-hdr">
+          <div class="ki-ico" style="background:#f3f4f6;"><i class="ti ti-code" style="color:#6b7280;"></i></div>
+          <div class="ki-info"><div class="ki-title">UH Pemrograman Web — HTML & CSS</div><div class="ki-meta"><span><i class="ti ti-list-numbers"></i>25 soal</span><span><i class="ti ti-clock"></i>60 menit</span></div></div>
+          <span class="badge b-amber">Belum Buka</span>
+        </div>
+        <div class="ki-footer">
+          <div class="ki-deadline"><i class="ti ti-calendar-due"></i>Jadwal: 25 Mei 2026</div>
+          <button class="btn-kerjakan" style="background:#e5e7eb;color:#6b7280;box-shadow:none;cursor:not-allowed;"><i class="ti ti-lock"></i>Belum Buka</button>
+        </div>
+      </div>
+      <div class="ki">
+        <div class="ki-hdr">
+          <div class="ki-ico" style="background:#fee2e2;"><i class="ti ti-file-certificate" style="color:#dc2626;"></i></div>
+          <div class="ki-info"><div class="ki-title">UAS Semester Genap 2025/2026</div><div class="ki-meta"><span><i class="ti ti-list-numbers"></i>50 soal</span><span><i class="ti ti-clock"></i>120 menit</span></div></div>
+          <span class="badge b-purple">Persiapan</span>
+        </div>
+        <div class="ki-footer">
+          <div class="ki-deadline"><i class="ti ti-calendar-due"></i>Jadwal: 10 Juni 2026</div>
+          <button class="btn-kerjakan" style="background:#e5e7eb;color:#6b7280;box-shadow:none;cursor:not-allowed;"><i class="ti ti-lock"></i>Belum Buka</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KIRIM TUGAS ══ -->
+  <div class="page" id="p-tugas">
+    <div class="page-hdr"><i class="ti ti-upload"></i><div class="page-hdr-text"><h2>📤 Kirim Tugas</h2><p>Upload file tugasmu langsung ke guru</p></div></div>
+    <div class="icon-shortcuts">
+      <div class="ish" onclick="toast('Filter: Tugas Aktif')"><i class="ti ti-clock"></i>Aktif</div>
+      <div class="ish teal" onclick="toast('Filter: Tugas Terkirim')"><i class="ti ti-circle-check"></i>Terkirim</div>
+      <div class="ish warn" onclick="toast('Filter: Segera Deadline')"><i class="ti ti-alert-triangle"></i>Deadline</div>
+      <div class="ish red" onclick="toast('Filter: Tugas Terlambat')"><i class="ti ti-x"></i>Terlambat</div>
+    </div>
+    <div class="section-title"><i class="ti ti-upload"></i>Kirim Tugas</div>
+    <div class="tugas-info">
+      <h3><i class="ti ti-info-circle"></i>Cara Kirim Tugas</h3>
+      <p>Pilih tugas di bawah, upload file dari HP atau laptop kamu (PDF, Word, atau gambar), lalu klik tombol Kirim. Tugas langsung masuk ke guru.</p>
+    </div>
+    <div class="tugas-list">
+
+      <div class="tj-item">
+        <div class="tj-hdr">
+          <div><div class="tj-title">Tugas Pemrograman Web — Buat Halaman HTML</div><span class="badge b-green" style="margin-top:4px;display:inline-flex;">Aktif</span></div>
+          <div class="tj-due"><i class="ti ti-calendar-due"></i>25 Mei 2026</div>
+        </div>
+        <div class="tj-desc">Buat halaman HTML sederhana dengan minimal 3 tag, termasuk heading, paragraf, dan gambar. Simpan dalam file .html lalu upload di sini.</div>
+        <div class="upload-area" onclick="document.getElementById('up1').click()" id="area1">
+          <i class="ti ti-cloud-upload"></i>
+          <p><strong>Klik untuk pilih file</strong> atau seret ke sini</p>
+          <span>PDF, Word, PNG, JPG — maks. 10MB</span>
+          <input type="file" id="up1" onchange="prevFile(this,'area1','file1','submit1')"/>
+        </div>
+        <div id="file1" style="display:none;"></div>
+        <button class="btn-submit" id="submit1" style="display:none;" onclick="kirimTugas('submit1','file1','area1','done1')"><i class="ti ti-send"></i>Kirim Tugas ke Guru</button>
+        <div id="done1" class="tj-submitted" style="display:none;margin-top:10px;"><i class="ti ti-circle-check"></i>Tugas berhasil dikirim ke Bpk. Herman!</div>
+      </div>
+
+      <div class="tj-item">
+        <div class="tj-hdr">
+          <div><div class="tj-title">Tugas Basis Data — Query SELECT</div><span class="badge b-green" style="margin-top:4px;display:inline-flex;">Aktif</span></div>
+          <div class="tj-due"><i class="ti ti-calendar-due"></i>28 Mei 2026</div>
+        </div>
+        <div class="tj-desc">Buat 5 contoh query SELECT dari tabel siswa. Sertakan screenshot hasil query dari MySQL atau hasil tulis tangan difoto.</div>
+        <div class="upload-area" onclick="document.getElementById('up2').click()" id="area2">
+          <i class="ti ti-cloud-upload"></i>
+          <p><strong>Klik untuk pilih file</strong> atau seret ke sini</p>
+          <span>PDF, Word, PNG, JPG — maks. 10MB</span>
+          <input type="file" id="up2" onchange="prevFile(this,'area2','file2','submit2')"/>
+        </div>
+        <div id="file2" style="display:none;"></div>
+        <button class="btn-submit" id="submit2" style="display:none;" onclick="kirimTugas('submit2','file2','area2','done2')"><i class="ti ti-send"></i>Kirim Tugas ke Guru</button>
+        <div id="done2" class="tj-submitted" style="display:none;margin-top:10px;"><i class="ti ti-circle-check"></i>Tugas berhasil dikirim ke Bpk. Herman!</div>
+      </div>
+
+      <div class="tj-item">
+        <div class="tj-hdr">
+          <div><div class="tj-title">Laporan Praktikum K3LH</div><span class="badge b-amber" style="margin-top:4px;display:inline-flex;">Segera</span></div>
+          <div class="tj-due"><i class="ti ti-calendar-due"></i>30 Mei 2026</div>
+        </div>
+        <div class="tj-desc">Tulis laporan kegiatan praktikum K3LH minimal 1 halaman. Sertakan prosedur keselamatan yang diterapkan dan dokumentasi foto kegiatan.</div>
+        <div class="upload-area" onclick="document.getElementById('up3').click()" id="area3">
+          <i class="ti ti-cloud-upload"></i>
+          <p><strong>Klik untuk pilih file</strong> atau seret ke sini</p>
+          <span>PDF, Word, PNG, JPG — maks. 10MB</span>
+          <input type="file" id="up3" onchange="prevFile(this,'area3','file3','submit3')"/>
+        </div>
+        <div id="file3" style="display:none;"></div>
+        <button class="btn-submit" id="submit3" style="display:none;" onclick="kirimTugas('submit3','file3','area3','done3')"><i class="ti ti-send"></i>Kirim Tugas ke Guru</button>
+        <div id="done3" class="tj-submitted" style="display:none;margin-top:10px;"><i class="ti ti-circle-check"></i>Tugas berhasil dikirim ke Bpk. Herman!</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ NILAI ══ -->
+  <div class="page" id="p-nilai">
+    <div class="page-hdr"><i class="ti ti-podium"></i><div class="page-hdr-text"><h2>🏆 Nilai Saya</h2><p>Lihat semua nilai kuis dan ujian kamu</p></div></div>
+    <div class="icon-shortcuts">
+      <div class="ish" onclick="toast('Cetak rapor sementara...')"><i class="ti ti-printer"></i>Cetak</div>
+      <div class="ish teal" onclick="toast('Analisis nilai dibuka...')"><i class="ti ti-chart-bar"></i>Analisis</div>
+      <div class="ish warn" onclick="toast('Peringkat kelas dibuka...')"><i class="ti ti-trophy"></i>Peringkat</div>
+      <div class="ish purple" onclick="toast('Riwayat nilai dibuka...')"><i class="ti ti-history"></i>Riwayat</div>
+    </div>
+    <div class="section-title"><i class="ti ti-podium"></i>Nilai Saya</div>
+    <div class="rank-box">
+      <i class="ti ti-trophy"></i>
+      <div class="rank-text">
+        <h3>Peringkat 1 di Kelas 🎉</h3>
+        <p>Rata-rata nilai kamu 87.7 — terus pertahankan!</p>
+      </div>
+    </div>
+    <div class="nilai-card">
+      <div class="nilai-hdr">
+        <div>
+          <div class="nilai-title">Kuis Jaringan Komputer</div>
+          <div style="font-size:12px;color:var(--muted);">Dikerjakan: 15 Mei 2026</div>
+        </div>
+        <div class="grade-big grade-A">A</div>
+      </div>
+      <div class="nilai-detail">
+        <div class="nd-item"><div class="nd-label">Nilai</div><div class="nd-val" style="color:#1d4ed8;">85</div></div>
+        <div class="nd-item"><div class="nd-label">Benar</div><div class="nd-val">17/20</div></div>
+        <div class="nd-item"><div class="nd-label">Waktu</div><div class="nd-val">38 mnt</div></div>
+      </div>
+    </div>
+    <div class="nilai-card">
+      <div class="nilai-hdr">
+        <div>
+          <div class="nilai-title">Kuis Basis Data MySQL</div>
+          <div style="font-size:12px;color:var(--muted);">Dikerjakan: 10 Mei 2026</div>
+        </div>
+        <div class="grade-big grade-A">A</div>
+      </div>
+      <div class="nilai-detail">
+        <div class="nd-item"><div class="nd-label">Nilai</div><div class="nd-val" style="color:#1d4ed8;">90</div></div>
+        <div class="nd-item"><div class="nd-label">Benar</div><div class="nd-val">14/15</div></div>
+        <div class="nd-item"><div class="nd-label">Waktu</div><div class="nd-val">22 mnt</div></div>
+      </div>
+    </div>
+    <div class="nilai-card">
+      <div class="nilai-hdr">
+        <div>
+          <div class="nilai-title">Sistem Operasi Linux</div>
+          <div style="font-size:12px;color:var(--muted);">Dikerjakan: 5 Mei 2026</div>
+        </div>
+        <div class="grade-big grade-A">A</div>
+      </div>
+      <div class="nilai-detail">
+        <div class="nd-item"><div class="nd-label">Nilai</div><div class="nd-val" style="color:#1d4ed8;">88</div></div>
+        <div class="nd-item"><div class="nd-label">Benar</div><div class="nd-val">18/20</div></div>
+        <div class="nd-item"><div class="nd-label">Waktu</div><div class="nd-val">41 mnt</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PENGUMUMAN ══ -->
+  <div class="page" id="p-pengumuman">
+    <div class="page-hdr"><i class="ti ti-speakerphone"></i><div class="page-hdr-text"><h2>📢 Pengumuman</h2><p>Info terbaru dari guru dan sekolah</p></div></div>
+    <div class="icon-shortcuts">
+      <div class="ish" onclick="toast('Filter: Semua Pengumuman')"><i class="ti ti-layout-list"></i>Semua</div>
+      <div class="ish warn" onclick="toast('Filter: Tugas & Ujian')"><i class="ti ti-clipboard-list"></i>Tugas</div>
+      <div class="ish teal" onclick="toast('Filter: Kegiatan')"><i class="ti ti-calendar-event"></i>Kegiatan</div>
+      <div class="ish purple" onclick="toast('Filter: Penting')"><i class="ti ti-bell-ringing"></i>Penting</div>
+    </div>
+    <div class="section-title"><i class="ti ti-speakerphone"></i>Pengumuman Terbaru</div>
+    <div class="ann-list">
+      <div class="ann-item">
+        <div class="ann-ico" style="background:#dbeafe;"><i class="ti ti-file-certificate" style="color:#1d4ed8;"></i></div>
+        <div class="ann-info">
+          <div class="ann-title">UAS Semester Genap 2025/2026</div>
+          <div class="ann-meta"><span><i class="ti ti-calendar"></i>10 Mei 2026</span><span><i class="ti ti-users"></i>Semua Kelas</span></div>
+          <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;">UAS akan dilaksanakan pada 10 Juni 2026. Pelajari semua materi semester genap dan kerjakan latihan soal yang tersedia di menu Kuis.</div>
+        </div>
+        <span class="badge b-green">Aktif</span>
+      </div>
+      <div class="ann-item">
+        <div class="ann-ico" style="background:#dbeafe;"><i class="ti ti-clipboard-list" style="color:#2563eb;"></i></div>
+        <div class="ann-info">
+          <div class="ann-title">Pengumpulan Tugas Pemrograman Web</div>
+          <div class="ann-meta"><span><i class="ti ti-calendar"></i>8 Mei 2026</span><span><i class="ti ti-users"></i>XI TKJ</span></div>
+          <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;">Deadline pengumpulan tugas HTML adalah 25 Mei 2026. Kirim melalui menu Kirim Tugas. Nilai akan dikurangi 10 poin jika terlambat.</div>
+        </div>
+        <span class="badge b-green">Aktif</span>
+      </div>
+      <div class="ann-item">
+        <div class="ann-ico" style="background:#fef3c7;"><i class="ti ti-beach" style="color:#d97706;"></i></div>
+        <div class="ann-info">
+          <div class="ann-title">Libur Nasional 20 Mei 2026</div>
+          <div class="ann-meta"><span><i class="ti ti-calendar"></i>5 Mei 2026</span><span><i class="ti ti-users"></i>Semua Kelas</span></div>
+          <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;">Tidak ada kegiatan belajar mengajar pada 20 Mei 2026. Kegiatan dilanjutkan pada 21 Mei 2026.</div>
+        </div>
+        <span class="badge b-amber">Info</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end content -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" onclick="navTo('beranda',this)"><i class="ti ti-home"></i>Beranda</button>
+  <button class="bnav-item" onclick="navTo('materi',this)"><i class="ti ti-books"></i>Materi</button>
+  <button class="bnav-item" onclick="navTo('kuis',this)"><i class="ti ti-pencil-check"></i>Kuis</button>
+  <button class="bnav-item" onclick="navTo('tugas',this)"><i class="ti ti-upload"></i>Tugas</button>
+  <button class="bnav-item" onclick="navTo('nilai',this)"><i class="ti ti-podium"></i>Nilai</button>
+  <button class="bnav-item" onclick="navTo('pengumuman',this)"><i class="ti ti-speakerphone"></i>Info</button>
+</nav>
+
+<!-- MODAL KERJAKAN KUIS -->
+<div class="overlay" id="m-kuis" onclick="bgClose(event,'m-kuis')">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mtitle"><i class="ti ti-pencil-check"></i><span id="kuis-title">Kuis Jaringan Komputer</span></div>
+      <button class="mclose" onclick="closeM('m-kuis')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="q-info">
+      <span><i class="ti ti-list-numbers"></i><span id="q-total">20 soal</span></span>
+      <span><i class="ti ti-clock"></i><span id="q-timer">45:00</span></span>
+      <span><i class="ti ti-users"></i>XI TKJ</span>
+    </div>
+    <div id="kuis-body"></div>
+    <div class="q-nav">
+      <button class="btn-nav" id="btn-prev" onclick="prevQ()" style="display:none;"><i class="ti ti-arrow-left"></i> Sebelumnya</button>
+      <span class="q-progress" id="q-prog">Soal 1 dari 3</span>
+      <button class="btn-nav" id="btn-next" onclick="nextQ()">Selanjutnya <i class="ti ti-arrow-right"></i></button>
+      <button class="btn-submit-kuis" id="btn-submit-kuis" onclick="submitKuis()" style="display:none;">Kumpulkan <i class="ti ti-send"></i></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><i class="ti ti-circle-check"></i><span id="toast-msg"></span></div>
+
+<script>
+// NAV
+const bnav=document.querySelectorAll('.bnav-item');
+function navTo(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('p-'+id);if(t)t.classList.add('active');
+  bnav.forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else{const idx={beranda:0,materi:1,kuis:2,tugas:3,nilai:4,pengumuman:5}[id];if(idx!==undefined)bnav[idx].classList.add('active');}
+  window.scrollTo(0,0);
+}
+// MATERI FILTER
+function srchMateri(q){document.querySelectorAll('#mlGrid .ml-item').forEach(c=>{c.style.display=c.dataset.name.includes(q.toLowerCase())?'':'none';});}
+function tabM(btn,type){document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#mlGrid .ml-item').forEach(c=>{c.style.display=(type==='semua'||c.dataset.type===type)?'':'none';});}
+// UPLOAD TUGAS
+function prevFile(input,areaId,fileId,submitId){
+  if(!input.files||!input.files[0])return;
+  const f=input.files[0];
+  const fa=document.getElementById(fileId);
+  fa.innerHTML=`<div class="uploaded-file"><i class="ti ti-file"></i><span class="uf-name">${f.name} (${(f.size/1024).toFixed(0)} KB)</span><button class="uf-del" onclick="clearFile('${areaId}','${fileId}','${submitId}')"><i class="ti ti-x"></i></button></div>`;
+  fa.style.display='block';
+  document.getElementById(areaId).style.display='none';
+  document.getElementById(submitId).style.display='flex';
+}
+function clearFile(areaId,fileId,submitId){
+  document.getElementById(fileId).style.display='none';
+  document.getElementById(areaId).style.display='block';
+  document.getElementById(submitId).style.display='none';
+}
+function kirimTugas(submitId,fileId,areaId,doneId){
+  document.getElementById(submitId).innerHTML='<i class="ti ti-loader ti-spin"></i> Mengirim...';
+  setTimeout(()=>{
+    document.getElementById(submitId).style.display='none';
+    document.getElementById(fileId).style.display='none';
+    document.getElementById(areaId).style.display='none';
+    document.getElementById(doneId).style.display='flex';
+    toast('✅ Tugas berhasil dikirim ke Bpk. Herman!');
+  },1500);
+}
+// MODAL
+function bgClose(e,id){if(e.target===document.getElementById(id))closeM(id);}
+function closeM(id){document.getElementById(id).classList.remove('show');clearInterval(timerInt);}
+// TOAST
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;t.style.display='flex';setTimeout(()=>t.style.display='none',3000);}
+
+// KUIS ENGINE
+let curQ=0,soalData=[],jawaban=[],timerInt=null;
+const soalJaringan=[
+  {q:'Kepanjangan dari LAN adalah...',ops:['Local Area Network','Long Area Network','Large Area Network','Linked Area Network'],ans:0},
+  {q:'Perangkat yang menghubungkan dua jaringan berbeda disebut...',ops:['Switch','Hub','Router','Modem'],ans:2},
+  {q:'Protokol yang digunakan untuk mengirim email adalah...',ops:['HTTP','FTP','SMTP','DNS'],ans:2},
+];
+const soalBasisData=[
+  {q:'Perintah SQL untuk menampilkan semua data dari tabel adalah...',ops:['SELECT * FROM tabel','SHOW tabel','GET * FROM tabel','DISPLAY tabel'],ans:0},
+  {q:'Perintah untuk menambah data baru ke tabel adalah...',ops:['ADD INTO','INSERT INTO','PUT INTO','CREATE INTO'],ans:1},
+  {q:'Tipe data untuk menyimpan teks panjang di MySQL adalah...',ops:['VARCHAR','INT','TEXT','FLOAT'],ans:2},
+];
+function bukaKuis(){startKuis('Kuis Jaringan Komputer','20 soal',soalJaringan);}
+function bukaKuis2(){startKuis('Kuis Basis Data MySQL','15 soal',soalBasisData);}
+function startKuis(title,total,soal){
+  document.getElementById('kuis-title').textContent=title;
+  document.getElementById('q-total').textContent=total;
+  soalData=soal;jawaban=new Array(soal.length).fill(-1);curQ=0;
+  renderQ();startTimer(45*60);
+  document.getElementById('m-kuis').classList.add('show');
+}
+function renderQ(){
+  const s=soalData[curQ];
+  document.getElementById('kuis-body').innerHTML=`
+    <div class="soal">
+      <div class="soal-num">Soal ${curQ+1} dari ${soalData.length}</div>
+      <div class="soal-text">${s.q}</div>
+      <div class="opsi">${s.ops.map((o,i)=>`
+        <div class="op ${jawaban[curQ]===i?'selected':''}" onclick="pilih(${i})">
+          <div class="op-key">${['A','B','C','D'][i]}</div>
+          <div class="op-text">${o}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('q-prog').textContent=`Soal ${curQ+1} dari ${soalData.length}`;
+  document.getElementById('btn-prev').style.display=curQ>0?'block':'none';
+  const isLast=curQ===soalData.length-1;
+  document.getElementById('btn-next').style.display=isLast?'none':'block';
+  document.getElementById('btn-submit-kuis').style.display=isLast?'block':'none';
+}
+function pilih(i){jawaban[curQ]=i;renderQ();}
+function nextQ(){if(curQ<soalData.length-1){curQ++;renderQ();}}
+function prevQ(){if(curQ>0){curQ--;renderQ();}}
+function startTimer(s){
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{s--;const m=Math.floor(s/60),sec=s%60;document.getElementById('q-timer').textContent=`${m}:${sec<10?'0':''}${sec}`;if(s<=0){clearInterval(timerInt);submitKuis();}},1000);
+}
+function submitKuis(){
+  clearInterval(timerInt);
+  const benar=jawaban.filter((j,i)=>j===soalData[i].ans).length;
+  const nilai=Math.round((benar/soalData.length)*100);
+  const grade=nilai>=85?'A':nilai>=75?'B':nilai>=65?'C':'D';
+  const warna=grade==='A'?'#1d4ed8':grade==='B'?'#2563eb':grade==='C'?'#d97706':'#dc2626';
+  document.getElementById('kuis-body').innerHTML=`
+    <div class="hasil-box">
+      <div style="font-size:40px;margin-bottom:8px;">🎉</div>
+      <div class="hasil-score" style="color:${warna};">${nilai}</div>
+      <div class="hasil-grade" style="color:${warna};">Grade ${grade}</div>
+      <div class="hasil-pesan">${benar} dari ${soalData.length} soal benar</div>
+      <div style="background:var(--bg);border-radius:var(--r);padding:14px;font-size:13px;color:var(--muted);">
+        ${grade==='A'?'🏆 Luar biasa! Nilai kamu sangat bagus.':grade==='B'?'👍 Bagus! Terus tingkatkan lagi.':grade==='C'?'📚 Lumayan, pelajari lagi materi yang kurang.':'💪 Semangat belajar, kamu pasti bisa lebih baik!'}
+      </div>
+    </div>`;
+  document.getElementById('q-prog').textContent='';
+  document.getElementById('btn-prev').style.display='none';
+  document.getElementById('btn-next').style.display='none';
+  document.getElementById('btn-submit-kuis').style.display='none';
+  toast(`Nilai kamu: ${nilai} (Grade ${grade})`);
+}
+</script>
+</body>
+</html>
